@@ -1,0 +1,31 @@
+Package: nmexplore
+Title: Monitor and Review NONMEM Runs from a Browser
+Version: 0.0.0.9000
+Authors@R: person("Nicolas", "Simon", email = "nicolas.simon@univ-amu.fr",
+    role = c("aut", "cre"),
+    comment = c(ORCID = "0000-0003-4393-2257"))
+Description: A 'shiny' application, companion to 'nmpilot', to review the
+    NONMEM runs of a project from a web browser: table of the runs,
+    parameter estimates, diagnostic plots, comparison of two runs, tree of
+    the models and existing visual predictive checks. Later versions will
+    add remote access, monitoring and relaunch of runs.
+License: MIT + file LICENSE
+URL: https://github.com/nskoch/nmexplore
+BugReports: https://github.com/nskoch/nmexplore/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends:
+    R (>= 4.1)
+Imports:
+    bslib (>= 0.6.0),
+    DT (>= 0.27),
+    graphics,
+    nmpilot (>= 0.9.2),
+    shiny (>= 1.8.0),
+    stats
+Suggests:
+    testthat (>= 3.0.0)
+Remotes:
+    nskoch/nmpilot
+Config/testthat/edition: 3
