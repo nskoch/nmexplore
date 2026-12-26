@@ -73,8 +73,8 @@ application itself (jobs, analyses, copies of the control streams that were
 replaced) are in the folder \verb{_nmexplore} of the project. What is launched
 runs in a separate R process, which does not need the application.
 
-To close the application, press Esc or the Stop button in the R console
-(Ctrl+C in a terminal); closing the browser tab does not stop it.
+To close the application, press Quit in the Project panel (or Esc in the R
+console); closing the browser tab does not stop it.
 }
 \examples{
 if (interactive()) {

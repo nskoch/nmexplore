@@ -1,3 +1,8 @@
+# nmexplore 0.0.0.9002
+
+* Button Quit in the Project panel: stops the application from the browser.
+  A confirmation is asked when the Edit view holds changes not saved.
+
 # nmexplore 0.0.0.9001
 
 * Run view: control stream of the run and role of its parameters

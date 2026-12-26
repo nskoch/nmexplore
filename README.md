@@ -26,8 +26,8 @@ nm_explore("C:/nm76g64/run/my_project")
 nm_explore(system.file("extdata", "example", package = "nmpilot"))
 ```
 
-To close it, press Esc or the Stop button in the R console (Ctrl+C in a
-terminal). Closing the browser tab does not stop the application.
+To close it, press Quit in the Project panel (or Esc in the R console).
+Closing the browser tab does not stop the application.
 
 NONMEM is needed only to launch runs: its launcher is found in
 `C:/nm7*/run`, or given with `nmfe_path = "C:/nm76g64/run/nmfe76.bat"`.

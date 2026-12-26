@@ -38,8 +38,8 @@
 #' replaced) are in the folder `_nmexplore` of the project. What is launched
 #' runs in a separate R process, which does not need the application.
 #'
-#' To close the application, press Esc or the Stop button in the R console
-#' (Ctrl+C in a terminal); closing the browser tab does not stop it.
+#' To close the application, press Quit in the Project panel (or Esc in the R
+#' console); closing the browser tab does not stop it.
 #'
 #' @param dir Directory of the project (default: the working directory).
 #'   It can be changed in the application.

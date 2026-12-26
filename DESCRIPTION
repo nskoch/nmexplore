@@ -1,6 +1,6 @@
 Package: nmexplore
 Title: Monitor and Review NONMEM Runs from a Browser
-Version: 0.0.0.9001
+Version: 0.0.0.9002
 Authors@R: person("Nicolas", "Simon", email = "nicolas.simon@univ-amu.fr",
     role = c("aut", "cre"),
     comment = c(ORCID = "0000-0003-4393-2257"))

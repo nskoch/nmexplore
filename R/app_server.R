@@ -306,6 +306,25 @@ nmx_server <- function(dir = getwd()) {
     covariates <- .nmx_server_covariates(input, output, session, ctx)
     data <- .nmx_server_data(input, output, session, ctx)
 
+    # ---- Quit ------------------------------------------------------------
+    quit <- function() {
+      session$sendCustomMessage(
+        "nmx_quit", paste("nmexplore is closed. You can close this tab.",
+                          "The runs that were launched go on."))
+      # once the message has left
+      session$onFlushed(function() shiny::stopApp())
+    }
+    shiny::observeEvent(input$quit, {
+      if (!isTRUE(tryCatch(edit$changed(), error = function(e) FALSE))) return(quit())
+      shiny::showModal(shiny::modalDialog(
+        "The changes made in the Edit view are not saved.",
+        title = "Quit without saving?", easyClose = TRUE,
+        footer = shiny::tagList(
+          shiny::modalButton("Cancel"),
+          shiny::actionButton("quit_confirm", "Quit", class = "btn-danger"))))
+    })
+    shiny::observeEvent(input$quit_confirm, quit())
+
     # ---- VPC view -------------------------------------------------------
     vpc_ready <- shiny::reactive({
       .nmx_vpc_ready(project()$dir, runs(), jobs$table())

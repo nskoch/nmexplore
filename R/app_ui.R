@@ -20,7 +20,9 @@ nmx_ui <- function(dir = getwd(), nmfe_path = NULL) {
     shiny::uiOutput("scan_info"),
     shiny::textInput("nmfe", "NONMEM launcher (nmfe)", value = nmfe,
                      width = "100%"),
-    shiny::uiOutput("nmfe_info")
+    shiny::uiOutput("nmfe_info"),
+    shiny::actionButton("quit", "Quit", class = "btn-outline-danger",
+                        width = "100%")
   )
 
   bslib::page_navbar(
@@ -29,7 +31,19 @@ nmx_ui <- function(dir = getwd(), nmfe_path = NULL) {
     theme = bslib::bs_theme(version = 5),
     sidebar = project_sidebar,
     fillable = FALSE,
-    header = shiny::tags$head(shiny::tags$style(shiny::HTML(
+    header = shiny::tags$head(
+      # last page, once the application is stopped (a browser lets a page close
+      # its tab only in some cases)
+      shiny::tags$script(shiny::HTML(
+        "$(function() {
+           Shiny.addCustomMessageHandler('nmx_quit', function(text) {
+             $(document.body).empty().append(
+               $('<style>').text('#shiny-disconnected-overlay { display: none; }'),
+               $('<p id=\"nmx_closed\" class=\"p-5 fs-5\">').text(text));
+             window.close();
+           });
+         });")),
+      shiny::tags$style(shiny::HTML(
       "#ctl_text, pre.shiny-text-output { font-family: Consolas, Menlo, monospace;
          font-size: 0.85rem; }
        #ctl_text { white-space: pre; overflow-x: auto; }
