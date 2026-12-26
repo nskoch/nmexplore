@@ -576,13 +576,27 @@
 .nmx_server_data <- function(input, output, session, ctx) {
   # computed only when the view is open: a data set can be large
   data <- shiny::reactive({
+    shiny::req(input$view == "data")
     r <- ctx$runs()
     shiny::req(r, input$data_run %in% r$runs$run)
     f <- .nmx_run_data(r, input$data_run)
     .nmx_quietly({
       if (is.na(f) || !file.exists(f)) stop("Data file not found: ", f)
-      list(file = f, data = nmpilot::nm_read_csv(f, verbose = FALSE)$data)
+      dv <- .nmx_dv_column(f, .nmx_ctl_as_run(r, input$data_run))
+      use <- if (isTRUE(input$data_dv %in% dv$choices)) input$data_dv else dv$default
+      # without `dv_col`, nm_read_csv() can ask for the column in the R console,
+      # which would block the application
+      list(file = f, dv = dv, use = use,
+           data = nmpilot::nm_read_csv(f, dv_col = if (use != "DV") use,
+                                       verbose = FALSE)$data)
     })
+  })
+
+  # shown only when there is a choice
+  output$data_dv_ui <- shiny::renderUI({
+    d <- data()
+    shiny::req(.nmx_ok(d), length(d$dv$choices) > 1L)
+    shiny::selectInput("data_dv", "DV column", choices = d$dv$choices, selected = d$use)
   })
 
   output$data_info <- shiny::renderUI({
@@ -613,7 +627,8 @@
   check <- shiny::reactive({
     d <- data()
     shiny::req(.nmx_ok(d))
-    .nmx_quietly(nmpilot::nm_check_dataset(d$file, verbose = FALSE))
+    .nmx_quietly(nmpilot::nm_check_dataset(
+      d$file, cols = if (d$use != "DV") c(DV = d$use), verbose = FALSE))
   })
   output$data_check <- DT::renderDT({
     k <- check()

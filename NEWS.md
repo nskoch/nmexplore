@@ -1,3 +1,10 @@
+# nmexplore 0.0.0.9003
+
+* Fix: with several DV columns in the data file and none named `DV`, the
+  application was blocked by a question in the R console. The column read as
+  `DV` by `$INPUT` is used; another one can be chosen in the Data view. The
+  data set is read only when this view is open.
+
 # nmexplore 0.0.0.9002
 
 * Button Quit in the Project panel: stops the application from the browser.

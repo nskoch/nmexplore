@@ -339,6 +339,7 @@ nmx_ui <- function(dir = getwd(), nmfe_path = NULL) {
   bslib::nav_panel(
     "Data", value = "data",
     shiny::selectInput("data_run", "Data set of the run", choices = NULL),
+    shiny::uiOutput("data_dv_ui"),
     shiny::uiOutput("data_info"),
     bslib::card(bslib::card_header("Summary"),
                 DT::DTOutput("data_summary", fill = FALSE)),

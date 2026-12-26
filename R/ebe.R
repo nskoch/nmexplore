@@ -107,8 +107,25 @@
   structure(one[c("ID", use)], varying = intersect(varying, use))
 }
 
-# Labels of $INPUT, in the order of the columns.
-.nmx_input <- function(ctl) {
+# DV column of a data file: `choices`, the columns that can be it, and
+# `default`, the one read as DV by $INPUT (matched by position), else the first.
+.nmx_dv_column <- function(file, ctl) {
+  h <- names(utils::read.csv(file, nrows = 1L, check.names = FALSE))
+  cand <- unique(h[grepl("^DV", h, ignore.case = TRUE)])
+  i <- if (is.na(ctl)) NA else match("DV", .nmx_input(ctl, prefer = "DV"))
+  used <- if (is.na(i) || i > length(h)) NA else h[i]
+  exact <- h[toupper(h) == "DV"]
+  # nm_read_csv() takes a column named DV by itself: no other choice then
+  if (length(exact) == 1L) return(list(choices = "DV", default = "DV"))
+  if (length(exact) > 1L) stop("Several columns of the data file are named DV.", call. = FALSE)
+  cand <- unique(c(used[!is.na(used)], cand))
+  if (!length(cand)) stop("No DV column in the data file.", call. = FALSE)
+  list(choices = cand, default = cand[1])
+}
+
+# Labels of $INPUT, in the order of the columns. For an item with two names
+# (DV=CONC), the first one, or `prefer` when it is one of them.
+.nmx_input <- function(ctl, prefer = NULL) {
   x <- sub(";.*$", "", .nmx_lines(.nmx_read_text(ctl)))
   rec <- cumsum(grepl("^\\s*\\$", x))
   s <- unique(rec[grepl("^\\s*\\$INPUT", x, ignore.case = TRUE)])
@@ -116,7 +133,7 @@
   tok <- strsplit(trimws(paste(x, collapse = " ")), "[, \t]+")[[1]]
   vapply(strsplit(tok, "=", fixed = TRUE), function(p) {
     p <- c(p[!toupper(p) %in% c("DROP", "SKIP")], "DROP")
-    p[1]
+    if (length(prefer) && prefer %in% toupper(p)) prefer else p[1]
   }, "")
 }
 

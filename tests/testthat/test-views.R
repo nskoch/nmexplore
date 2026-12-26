@@ -50,7 +50,7 @@ test_that("covariates, parameters of several runs and data are shown", {
                       ebe_eta = "ETA(1)", wa_eta = "ETA(1)", wa_ref = "run2",
                       wa_perm = 200, par_runs = c("run1", "run2"), par_what = "format",
                       data_run = "run1", data_time = "TIME", data_scale = "linear",
-                      data_strat = "")
+                      data_strat = "", view = "data")
     expect_s3_class(covariates$plot(), "ggplot")
     # the shrinkage shown is that of the Run view
     p <- .nmx_params(runs(), "run1")
@@ -67,4 +67,30 @@ test_that("covariates, parameters of several runs and data are shown", {
     expect_s3_class(data$plot(), "ggplot")
     expect_s3_class(data$check(), "nm_dataset_check")
   })
+})
+
+test_that("with several DV columns, that of $INPUT is read and nothing is asked", {
+  d <- copy_example("nmx_dv")
+  f <- file.path(d, "example_data.csv")
+  x <- readLines(f)
+  x[1] <- "#ID,TIME,AMT,DV_mg,EVID,MDV,CMT,WT,GENO,DV_nmol"
+  # the second column is ten times the first one
+  v <- vapply(strsplit(x[-1], ","), `[`, "", 4)
+  x[-1] <- paste0(x[-1], ",", ifelse(v == ".", ".", suppressWarnings(as.numeric(v)) * 10))
+  writeLines(x, f)
+  shiny::testServer(nmx_server(d), {
+    session$setInputs(dir = d, refresh = "0", view = "runs", data_run = "run1",
+                      data_time = "TIME", data_scale = "linear", data_strat = "")
+    expect_error(data$data())                  # not read while the view is closed
+    session$setInputs(view = "data")
+    expect_equal(data$data()$dv, list(choices = c("DV_mg", "DV_nmol"), default = "DV_mg"))
+    m <- max(data$data()$data$DV, na.rm = TRUE)
+    expect_false(any(data$check()$findings$severity == "error"))
+    session$setInputs(data_dv = "DV_nmol")
+    expect_equal(max(data$data()$data$DV, na.rm = TRUE), 10 * m)
+    expect_s3_class(data$plot(), "ggplot")
+  })
+  ctl <- file.path(d, "a.ctl")
+  writeLines(c("$PROBLEM a", "$INPUT ID TIME AMT DROP EVID MDV CMT WT GENO DV=CONC"), ctl)
+  expect_equal(nmexplore:::.nmx_dv_column(f, ctl)$default, "DV_nmol")
 })
