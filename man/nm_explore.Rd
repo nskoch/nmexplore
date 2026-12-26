@@ -4,7 +4,12 @@
 \alias{nm_explore}
 \title{Explore the NONMEM runs of a project in a web browser}
 \usage{
-nm_explore(dir = getwd(), port = NULL, launch.browser = interactive())
+nm_explore(
+  dir = getwd(),
+  port = NULL,
+  launch.browser = interactive(),
+  nmfe_path = NULL
+)
 }
 \arguments{
 \item{dir}{Directory of the project (default: the working directory).
@@ -15,6 +20,12 @@ choose one.}
 
 \item{launch.browser}{Open the application in the web browser
 (default: \code{TRUE} in an interactive session).}
+
+\item{nmfe_path}{Path of the NONMEM launcher (e.g.
+\code{"C:/nm76g64/run/nmfe76.bat"}), needed only to launch runs. It can be
+changed in the application. \code{NULL} (default): the option
+\code{nmexplore.nmfe}, otherwise the most recent launcher found in the usual
+folders (\verb{C:/nm7*/run} on Windows).}
 }
 \value{
 Called for its side effect (runs the application until it is
@@ -22,24 +33,48 @@ stopped). Returns invisibly what \code{\link[shiny:runApp]{shiny::runApp()}} ret
 }
 \description{
 Starts a 'shiny' application that reads the runs of a project with
-\code{\link[nmpilot:nm_extract_runs]{nmpilot::nm_extract_runs()}} and shows them in five views:
+\code{\link[nmpilot:nm_extract_runs]{nmpilot::nm_extract_runs()}}, shows them, and launches NONMEM through
+'nmpilot'. The views are:
 }
 \details{
 \itemize{
 \item \strong{Runs}: table of all runs (status, OFV, dOFV, number of parameters,
 AIC, BIC, shrinkage, precision), with sorting and filters;
 \item \strong{Run}: summary and parameter estimates of the selected run, and its
-diagnostic plots (\code{\link[nmpilot:nm_gof]{nmpilot::nm_gof()}});
-\item \strong{Compare}: comparison of two runs (\code{\link[nmpilot:nm_compare]{nmpilot::nm_compare()}});
+diagnostic plots (\code{\link[nmpilot:nm_gof]{nmpilot::nm_gof()}}), its control stream and the role
+of its parameters (\code{\link[nmpilot:nm_identify_parameters]{nmpilot::nm_identify_parameters()}});
+\item \strong{Edit}: text editor of the control streams, with the checks of
+\code{\link[nmpilot:nm_ctl_check]{nmpilot::nm_ctl_check()}} and the changes made by \code{\link[nmpilot:nm_ctl_mu]{nmpilot::nm_ctl_mu()}},
+\code{\link[nmpilot:nm_ctl_iov]{nmpilot::nm_ctl_iov()}} and \code{\link[nmpilot:nm_ctl_m3]{nmpilot::nm_ctl_m3()}}; the text is saved as
+a new run or in place of the former one, and launched with
+\code{\link[nmpilot:nm_run]{nmpilot::nm_run()}};
+\item \strong{Analyses}: VPC (\code{\link[nmpilot:nm_vpc_ctl]{nmpilot::nm_vpc_ctl()}}), bootstrap
+(\code{\link[nmpilot:nm_bootstrap]{nmpilot::nm_bootstrap()}}), jackknife (\code{\link[nmpilot:nm_jackknife]{nmpilot::nm_jackknife()}}),
+likelihood profile (\code{\link[nmpilot:nm_profile]{nmpilot::nm_profile()}}) and proposals to improve
+the model (\code{\link[nmpilot:nm_optimize_base]{nmpilot::nm_optimize_base()}});
+\item \strong{Jobs}: state, messages and results of everything launched;
+\item \strong{Covariates}: empirical Bayes estimates (EBE) against the covariates,
+and Wasserstein test (\code{\link[nmpilot:nm_wasserstein]{nmpilot::nm_wasserstein()}});
+\item \strong{Data}: check, summary and plot of the data set of a run
+(\code{\link[nmpilot:nm_check_dataset]{nmpilot::nm_check_dataset()}}, \code{\link[nmpilot:nm_summary]{nmpilot::nm_summary()}},
+\code{\link[nmpilot:nm_plot_dv]{nmpilot::nm_plot_dv()}});
+\item \strong{Compare}: comparison of two runs (\code{\link[nmpilot:nm_compare]{nmpilot::nm_compare()}}) and
+parameters of several runs side by side (\code{\link[nmpilot:nm_compare_runs]{nmpilot::nm_compare_runs()}});
 \item \strong{Tree}: tree of the models (\code{\link[nmpilot:nm_model_diagram]{nmpilot::nm_model_diagram()}}); a click on
 a run opens it in the Run view;
-\item \strong{VPC}: images of visual predictive checks already present in the
-project (files whose name contains "vpc").
+\item \strong{VPC}: VPC and pc-VPC (\code{\link[nmpilot:nm_vpc]{nmpilot::nm_vpc()}}) from the simulations of a
+run, and images already present in the project (files whose name contains
+"vpc").
 }
 
-The application only reads files: it does not launch NONMEM and writes
-nothing in the project. The project can be read again automatically: it
-is read only if a NONMEM output file has changed.
+Reading a project writes nothing in it. A file is written only when a
+control stream is saved or something is launched; the files of the
+application itself (jobs, analyses, copies of the control streams that were
+replaced) are in the folder \verb{_nmexplore} of the project. What is launched
+runs in a separate R process, which does not need the application.
+
+To close the application, press Esc or the Stop button in the R console
+(Ctrl+C in a terminal); closing the browser tab does not stop it.
 }
 \examples{
 if (interactive()) {

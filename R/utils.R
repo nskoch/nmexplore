@@ -7,6 +7,8 @@
 .nmx_signature <- function(dir) {
   files <- list.files(dir, pattern = "\\.(ext|lst|phi|ctl|mod)$",
                       recursive = TRUE, full.names = TRUE)
+  # the files written by the application itself do not count
+  files <- files[!grepl("/_nmexplore/", files, fixed = TRUE)]
   if (length(files) == 0L) return("")
   info <- file.info(files)
   paste(files, info$size, as.numeric(info$mtime), collapse = "|")
@@ -32,9 +34,20 @@
   } else if (is.null(res$runs) || nrow(res$runs) == 0L) {
     out$error <- "No NONMEM run found in this directory."
   } else {
-    out$runs <- res
+    out$runs <- .nmx_drop_vpc(res)
   }
   out
+}
+
+# Without the two runs (<run>_orig, <run>_sim) that nm_vpc_ctl() adds in a
+# project for the VPC of a run: they are not models.
+.nmx_drop_vpc <- function(runs) {
+  all <- runs$runs$run
+  vpc <- all[.nmx_is_vpc_name(all, all)]
+  if (!length(vpc)) return(runs)
+  runs$runs <- runs$runs[!runs$runs$run %in% vpc, , drop = FALSE]
+  runs$params <- runs$params[!runs$params$run %in% vpc, , drop = FALSE]
+  runs
 }
 
 # Status in plain words, from the columns of nm_extract_runs().
@@ -51,11 +64,20 @@
 .nmx_runs_table <- function(runs) {
   r <- runs$runs
   num <- function(x, d) round(as.numeric(x), d)
+  # parent and description, read in the control streams by nm_runs_table()
+  t <- tryCatch(suppressMessages(suppressWarnings(
+    as.data.frame(nmpilot::nm_runs_table(runs, verbose = FALSE)))),
+    error = function(e) NULL)
+  i <- if (is.null(t)) rep(NA_integer_, nrow(r)) else match(r$run, t$run)
+  col <- function(v) if (is.null(t)) rep(NA, nrow(r)) else t[[v]][i]
   data.frame(
     Run          = r$run,
+    Description  = as.character(col("description")),
+    Parent       = as.character(col("parent")),
     Status       = .nmx_status(runs),
     OFV          = num(r$ofv, 2),
     dOFV         = num(r$dOFV, 2),
+    `dOFV parent` = num(col("dofv_parent"), 2),
     `N par`      = r$n_par,
     AIC          = num(r$aic, 1),
     BIC          = num(r$bic, 1),

@@ -40,6 +40,15 @@ nmx_server <- function(dir = getwd()) {
       if (is.null(r)) character(0) else r$runs$run
     })
 
+    output$nmfe_info <- shiny::renderUI({
+      f <- trimws(input$nmfe %||% "")
+      if (!nzchar(f)) {
+        shiny::div(class = "text-muted small", "Needed only to launch NONMEM.")
+      } else if (!file.exists(f)) {
+        shiny::div(class = "text-danger small", "File not found.")
+      }
+    })
+
     output$scan_info <- shiny::renderUI({
       p <- project()
       if (!is.null(p$error)) {
@@ -60,6 +69,15 @@ nmx_server <- function(dir = getwd()) {
       b <- shiny::isolate(input$cmp_b)
       if (is.null(a) || !a %in% rn) a <- rn[min(2L, length(rn))]
       if (is.null(b) || !b %in% rn) b <- rn[1]
+      keep <- function(id, none = NULL) {
+        sel <- shiny::isolate(input[[id]])
+        if (is.null(sel) || !all(sel %in% c(rn, none))) sel <- c(none, rn)[1]
+        shiny::updateSelectInput(session, id, choices = c(none, rn), selected = sel)
+      }
+      for (id in c("an_run", "ebe_run", "data_run")) keep(id)
+      keep("wa_ref", c("None" = ""))
+      shiny::updateSelectInput(session, "par_runs", choices = rn,
+                               selected = intersect(shiny::isolate(input$par_runs), rn))
       shiny::updateSelectInput(session, "cmp_a", choices = rn, selected = a)
       shiny::updateSelectInput(session, "cmp_b", choices = rn, selected = b)
     })
@@ -143,6 +161,42 @@ nmx_server <- function(dir = getwd()) {
       p
     })
 
+    run_ctl <- shiny::reactive({
+      shiny::req(runs(), input$run)
+      .nmx_ctl_as_run(runs(), input$run)
+    })
+
+    output$run_ctl_info <- shiny::renderUI({
+      f <- run_ctl()
+      if (is.na(f)) return(shiny::div(class = "text-muted", "No control stream found."))
+      own <- if (.nmx_is_run_subdir(dirname(f))) .nmx_ctl_in(dirname(dirname(f)), input$run) else NA
+      changed <- !is.na(own) && .nmx_changed_since(f, own)
+      shiny::tagList(
+        shiny::div(class = "text-muted small", f),
+        if (changed) shiny::div(
+          class = "text-warning-emphasis small",
+          "This is the text of the run. The file of the project was changed since: ", own))
+    })
+
+    output$run_ctl <- shiny::renderText({
+      f <- run_ctl()
+      shiny::req(!is.na(f))
+      as.character(.nmx_read_text(f))
+    })
+
+    shiny::observeEvent(input$run_edit, {
+      shiny::updateSelectInput(session, "ctl_run", selected = input$run)
+      bslib::nav_select("view", "edit", session = session)
+    })
+
+    output$run_roles <- DT::renderDT({
+      f <- run_ctl()
+      shiny::req(!is.na(f))
+      m <- .nmx_quietly(nmpilot::nm_identify_parameters(f))
+      .nmx_show_error(m)
+      .nmx_plain_table(as.data.frame(m$parameter_table))
+    })
+
     # ---- Compare view ---------------------------------------------------
     cmp <- shiny::eventReactive(input$cmp_go, {
       r <- runs()
@@ -203,6 +257,23 @@ nmx_server <- function(dir = getwd()) {
       p
     })
 
+    par_table <- shiny::reactive({
+      r <- runs()
+      shiny::req(r, input$par_what)
+      shiny::validate(shiny::need(length(input$par_runs) > 0L, "Choose the runs."))
+      # restricted in the $params table, which holds one row per parameter
+      p <- r$params[r$params$run %in% input$par_runs, , drop = FALSE]
+      f <- identical(input$par_what, "format")
+      t <- .nmx_quietly(as.data.frame(nmpilot::nm_compare_runs(
+        p, what = if (f) "value" else input$par_what, format = f)))
+      .nmx_show_error(t)
+      num <- vapply(t, is.numeric, NA)
+      t[num] <- lapply(t[num], signif, 4)
+      t[c(setdiff(names(t), input$par_runs), intersect(input$par_runs, names(t)))]
+    })
+
+    output$par_table <- DT::renderDT(.nmx_plain_table(par_table()))
+
     # ---- Tree view ------------------------------------------------------
     tree <- shiny::reactive({
       r <- runs()
@@ -226,7 +297,50 @@ nmx_server <- function(dir = getwd()) {
       if (nrow(hit) == 1L) open_run(hit$run)
     })
 
+    # ---- Edit, Analyses, Jobs, Covariates and Data views -----------------
+    ctx <- list(project = project, read_project = read_project, runs = runs)
+    jobs <- .nmx_server_jobs(input, output, session, ctx)
+    ctx$jobs <- jobs
+    edit <- .nmx_server_edit(input, output, session, ctx)
+    analyses <- .nmx_server_analyses(input, output, session, ctx)
+    covariates <- .nmx_server_covariates(input, output, session, ctx)
+    data <- .nmx_server_data(input, output, session, ctx)
+
     # ---- VPC view -------------------------------------------------------
+    vpc_ready <- shiny::reactive({
+      .nmx_vpc_ready(project()$dir, runs(), jobs$table())
+    })
+
+    shiny::observe({
+      v <- vpc_ready()
+      sel <- shiny::isolate(input$vpc_run)
+      if (is.null(sel) || !sel %in% v) sel <- if (length(v)) v[[1]]
+      shiny::updateSelectInput(session, "vpc_run", choices = v, selected = sel)
+    })
+
+    output$vpc_sim_message <- shiny::renderUI({
+      if (!length(vpc_ready())) {
+        shiny::div(class = "text-muted",
+                   "No simulation yet: launch a VPC in the Analyses view.")
+      }
+    })
+
+    vpc <- shiny::reactive({
+      shiny::req(input$vpc_run, input$vpc_run %in% vpc_ready())
+      .nmx_quietly(nmpilot::nm_vpc(
+        input$vpc_run, type = as.integer(input$vpc_type),
+        bin_method = as.integer(input$vpc_bins),
+        n_bins_quantile = max(2L, as.integer(input$vpc_nbins %||% 8), na.rm = TRUE),
+        show_hist = FALSE,
+        col_names = c("NSIM", "ID", "TIME", "AMT", "MDV", "DV", "PRED", "IPRED")))
+    })
+
+    output$vpc_plot <- shiny::renderPlot({
+      p <- vpc()
+      .nmx_show_error(p)
+      p
+    })
+
     vpc_files <- shiny::reactive({
       p <- project()
       .nmx_find_vpc(p$dir)

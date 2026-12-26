@@ -3,7 +3,8 @@ ex <- system.file("extdata", "example", package = "nmpilot")
 test_that("the user interface is built", {
   ui <- nmx_ui(ex)
   html <- as.character(ui)
-  for (v in c("Runs", "Run", "Compare", "Tree", "VPC")) {
+  for (v in c("Runs", "Run", "Edit", "Analyses", "Jobs", "Covariates", "Compare",
+              "Tree", "VPC", "Data")) {
     expect_match(html, v, fixed = TRUE)
   }
   expect_s3_class(nmx_app(ex), "shiny.appobj")

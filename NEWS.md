@@ -1,3 +1,26 @@
+# nmexplore 0.0.0.9001
+
+* Run view: control stream of the run and role of its parameters
+  (`nm_identify_parameters()`).
+* New view Edit: the control stream of a run is changed in a text editor,
+  checked (`nm_ctl_check()`), transformed (`nm_ctl_mu()`, `nm_ctl_iov()`,
+  `nm_ctl_m3()`), saved as a new run (with its parent) or in place of the
+  former one (a copy is kept), and launched (`nm_run()`).
+* New view Analyses: VPC, bootstrap, jackknife, likelihood profile and
+  proposals to improve the model (`nm_vpc_ctl()`, `nm_bootstrap()`,
+  `nm_jackknife()`, `nm_profile()`, `nm_optimize_base()`).
+* New view Jobs: state, messages and results of what was launched. Each job
+  is a separate R process, whose state is read on disk.
+* New view Covariates: EBE against covariates, screening of all the ETAs and
+  covariates, Wasserstein test (`nm_wasserstein()`).
+* New view Data: check, summary and plot of the data set of a run.
+* VPC view: VPC and pc-VPC drawn by `nm_vpc()`, besides the existing images.
+* Compare view: parameters of several runs (`nm_compare_runs()`). Runs view:
+  description, parent and dOFV from the parent (`nm_runs_table()`).
+* `nm_explore()` and `nmx_app()`: new argument `nmfe_path`.
+* The application now writes in the project, only when a control stream is
+  saved or something is launched (folder `_nmexplore`, and the runs).
+
 # nmexplore 0.0.0.9000
 
 * First version (phase 1 of the specification): `nm_explore()` reads the
