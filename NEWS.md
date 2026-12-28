@@ -1,3 +1,13 @@
+# nmexplore 0.0.0.9005
+
+* A page whose connection was cut (a phone that left the browser) comes back
+  by itself, on the same project, view and run. When the Edit view holds a text
+  not saved, the page is kept and a message asks before it is reloaded.
+* Display on a phone: tables with a single header, main columns first, Project
+  panel closed until it is opened, menu closed after a choice.
+* Edit view on a phone: no automatic capitals or corrections, and straight
+  quotes and hyphens instead of the typographic ones of the keyboard.
+
 # nmexplore 0.0.0.9004
 
 * Remote access: `nm_explore(dir, remote = TRUE)` opens the application to

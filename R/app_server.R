@@ -12,7 +12,7 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
 
   function(input, output, session) {
 
-    dt_options <- list(pageLength = 25, scrollX = TRUE, dom = "ftip")
+    dt_options <- list(pageLength = 25, dom = .nmx_dom("ftip"))
 
     # ---- Project --------------------------------------------------------
     project <- shiny::reactiveVal(.nmx_scan(dir))
@@ -102,8 +102,11 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
     output$runs_table <- DT::renderDT({
       df <- runs_df()
       shiny::validate(shiny::need(!is.null(df), "No run to show."))
+      # hidden on a phone; both are in the Run view
+      wide <- which(names(df) %in% c("Description", "Parent")) - 1L
       DT::datatable(df, rownames = FALSE, selection = "single",
-                    options = dt_options)
+                    options = c(dt_options, list(columnDefs = list(
+                      list(className = "nmx-wide", targets = as.list(wide))))))
     })
 
     shiny::observeEvent(input$runs_table_rows_selected, {
@@ -119,8 +122,8 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
       shiny::validate(shiny::need(!is.null(s), "Run not found."))
       DT::datatable(s, rownames = FALSE, colnames = c("", ""),
                     selection = "none",
-                    options = list(dom = "t", pageLength = 50,
-                                   ordering = FALSE, scrollX = TRUE))
+                    options = list(dom = .nmx_dom("t"), pageLength = 50,
+                                   ordering = FALSE))
     })
 
     output$run_params <- DT::renderDT({
@@ -128,8 +131,7 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
       p <- .nmx_params(runs(), input$run)
       shiny::validate(shiny::need(!is.null(p), "No parameter estimates."))
       DT::datatable(p, rownames = FALSE, selection = "none",
-                    options = list(dom = "t", pageLength = 100,
-                                   scrollX = TRUE))
+                    options = list(dom = .nmx_dom("t"), pageLength = 100))
     })
 
     gof <- shiny::reactive({
@@ -235,7 +237,7 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
       num <- vapply(m, is.numeric, logical(1))
       m[num] <- lapply(m[num], signif, 4)
       DT::datatable(m, rownames = FALSE, selection = "none",
-                    options = list(dom = "t", scrollX = TRUE))
+                    options = list(dom = .nmx_dom("t")))
     })
 
     output$cmp_tests <- DT::renderDT({
@@ -246,7 +248,7 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
       t$statistic <- signif(t$statistic, 4)
       t$p <- signif(t$p, 3)
       DT::datatable(t, rownames = FALSE, selection = "none",
-                    options = list(dom = "t", scrollX = TRUE))
+                    options = list(dom = .nmx_dom("t")))
     })
 
     output$cmp_plot <- shiny::renderPlot({
@@ -308,6 +310,32 @@ nmx_server <- function(dir = getwd(), remote = FALSE) {
     analyses <- .nmx_server_analyses(input, output, session, ctx)
     covariates <- .nmx_server_covariates(input, output, session, ctx)
     data <- .nmx_server_data(input, output, session, ctx)
+
+    # ---- Connection lost and found ----------------------------------------
+    # The page reloads itself when the connection comes back (see www.R), except
+    # when a text is not saved; it then gives back what was shown.
+    shiny::observe({
+      unsaved <- isTRUE(tryCatch(edit$changed(), error = function(e) FALSE)) &&
+        nzchar(input$ctl_text %||% "")
+      session$sendCustomMessage("nmx_unsaved", unsaved)
+    })
+    shiny::observeEvent(input$nmx_restore, {
+      x <- input$nmx_restore
+      if (is.character(x$dir) && nzchar(x$dir) && !identical(x$dir, project()$dir)) {
+        shiny::updateTextInput(session, "dir", value = x$dir)
+        project(.nmx_scan(x$dir))
+      }
+      if (isTRUE(x$run %in% run_names())) {
+        shiny::updateSelectInput(session, "run", choices = run_names(), selected = x$run)
+      }
+      if (isTRUE(x$ctl_run %in% edit$files()$run)) {
+        shiny::updateSelectInput(session, "ctl_run", choices = edit$files()$run,
+                                 selected = x$ctl_run)
+      }
+      if (isTRUE(x$view %in% .nmx_views)) {
+        bslib::nav_select("view", x$view, session = session)
+      }
+    }, once = TRUE)
 
     # ---- Quit ------------------------------------------------------------
     quit <- function() {

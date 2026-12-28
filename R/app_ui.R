@@ -12,6 +12,7 @@ nmx_ui <- function(dir = getwd(), nmfe_path = NULL) {
   project_sidebar <- bslib::sidebar(
     title = "Project",
     width = 300,
+    open = "desktop",   # on a phone: closed, opened by its arrow
     shiny::textInput("dir", "Directory", value = dir, width = "100%"),
     shiny::actionButton("scan", "Read project", class = "btn-primary",
                         width = "100%"),
@@ -31,23 +32,7 @@ nmx_ui <- function(dir = getwd(), nmfe_path = NULL) {
     theme = bslib::bs_theme(version = 5),
     sidebar = project_sidebar,
     fillable = FALSE,
-    header = shiny::tags$head(
-      # last page, once the application is stopped (a browser lets a page close
-      # its tab only in some cases)
-      shiny::tags$script(shiny::HTML(
-        "$(function() {
-           Shiny.addCustomMessageHandler('nmx_quit', function(text) {
-             $(document.body).empty().append(
-               $('<style>').text('#shiny-disconnected-overlay { display: none; }'),
-               $('<p id=\"nmx_closed\" class=\"p-5 fs-5\">').text(text));
-             window.close();
-           });
-         });")),
-      shiny::tags$style(shiny::HTML(
-      "#ctl_text, pre.shiny-text-output { font-family: Consolas, Menlo, monospace;
-         font-size: 0.85rem; }
-       #ctl_text { white-space: pre; overflow-x: auto; }
-       pre.shiny-text-output { max-height: 480px; overflow: auto; }"))),
+    header = .nmx_head(),
 
     bslib::nav_panel(
       "Runs", value = "runs",

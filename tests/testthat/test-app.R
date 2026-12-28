@@ -46,3 +46,25 @@ test_that("two runs are compared", {
     expect_match(cmp()$error, "two different runs")
   })
 })
+
+test_that("a page that comes back shows the same project, run and view", {
+  other <- copy_example("restore")
+  shiny::testServer(nmx_server(ex), {
+    session$setInputs(dir = ex, refresh = "0", run = "run2")
+    session$setInputs(nmx_restore = list(dir = other, run = "run1", ctl_run = "run1",
+                                         view = "edit"))
+    expect_equal(normalizePath(project()$dir), normalizePath(other))
+    expect_setequal(run_names(), c("run1", "run2"))
+  })
+  # wrong values are ignored
+  shiny::testServer(nmx_server(ex), {
+    session$setInputs(dir = ex, refresh = "0", run = "run2")
+    session$setInputs(nmx_restore = list(dir = "", run = "none", view = "none"))
+    expect_equal(project()$dir, ex)
+  })
+})
+
+test_that("tables scroll sideways without a second header", {
+  expect_equal(nmexplore:::.nmx_dom("ftip"), "f<\"nmx-scroll\"t>ip")
+  expect_false(any(grepl("scrollX", deparse(nmx_server))))
+})

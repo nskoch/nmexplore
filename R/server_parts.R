@@ -22,7 +22,7 @@
 
 .nmx_plain_table <- function(df, selection = "none") {
   DT::datatable(df, rownames = FALSE, selection = selection,
-                options = list(dom = "t", pageLength = 500, scrollX = TRUE))
+                options = list(dom = .nmx_dom("t"), pageLength = 500))
 }
 
 # Keeps the selection of a list when it is still one of the choices.
@@ -88,7 +88,7 @@
       data.frame(Job = unname(.nmx_job_labels[t$type]), Run = t$run, State = t$state,
                  Started = t$started, Minutes = t$minutes, Result = t$note),
       rownames = FALSE, selection = "single",
-      options = list(dom = "tp", pageLength = 10, scrollX = TRUE, ordering = FALSE))
+      options = list(dom = .nmx_dom("tp"), pageLength = 10, ordering = FALSE))
   })
 
   # the job shown stays the same when the table is drawn again
@@ -524,7 +524,7 @@
     num <- vapply(x, is.numeric, NA)
     x[num] <- lapply(x[num], signif, 3)
     DT::datatable(x, rownames = FALSE, selection = "single",
-                  options = list(dom = "tp", pageLength = 15, scrollX = TRUE))
+                  options = list(dom = .nmx_dom("tp"), pageLength = 15))
   })
   shiny::observeEvent(input$scr_table_rows_selected, {
     x <- screening()[input$scr_table_rows_selected, ]
