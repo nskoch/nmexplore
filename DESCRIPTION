@@ -1,6 +1,6 @@
 Package: nmexplore
 Title: Monitor and Review NONMEM Runs from a Browser
-Version: 0.0.0.9003
+Version: 0.0.0.9004
 Authors@R: person("Nicolas", "Simon", email = "nicolas.simon@univ-amu.fr",
     role = c("aut", "cre"),
     comment = c(ORCID = "0000-0003-4393-2257"))
@@ -10,7 +10,8 @@ Description: A 'shiny' application, companion to 'nmpilot', to review the
     the models, visual predictive checks, individual estimates against
     covariates and check of the data set. Control streams can be edited, and
     runs, visual predictive checks, bootstraps, jackknives and likelihood
-    profiles launched. Later versions will add remote access.
+    profiles launched. The application can be opened, with a password, from
+    the other devices of a 'Tailscale' network.
 License: MIT + file LICENSE
 URL: https://github.com/nskoch/nmexplore
 BugReports: https://github.com/nskoch/nmexplore/issues
@@ -25,11 +26,13 @@ Imports:
     ggplot2 (>= 3.4.0),
     graphics,
     nmpilot (>= 0.9.2),
+    openssl,
     shiny (>= 1.8.0),
     stats,
     tools,
     utils
 Suggests:
+    rstudioapi,
     testthat (>= 3.0.0)
 Remotes:
     nskoch/nmpilot

@@ -4,11 +4,14 @@
 \alias{nmx_server}
 \title{Server of the application}
 \usage{
-nmx_server(dir = getwd())
+nmx_server(dir = getwd(), remote = FALSE)
 }
 \arguments{
 \item{dir}{Directory of the project (default: the working directory).
 It can be changed in the application.}
+
+\item{remote}{Is the application used from another device? Quit then always
+asks for a confirmation, as it cannot be started again from there.}
 }
 \value{
 A 'shiny' server function.

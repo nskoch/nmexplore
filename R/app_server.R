@@ -1,11 +1,14 @@
 #' Server of the application
 #'
 #' @inheritParams nm_explore
+#' @param remote Is the application used from another device? Quit then always
+#'   asks for a confirmation, as it cannot be started again from there.
 #' @return A 'shiny' server function.
 #' @keywords internal
 #' @export
-nmx_server <- function(dir = getwd()) {
+nmx_server <- function(dir = getwd(), remote = FALSE) {
   force(dir)
+  force(remote)
 
   function(input, output, session) {
 
@@ -315,10 +318,13 @@ nmx_server <- function(dir = getwd()) {
       session$onFlushed(function() shiny::stopApp())
     }
     shiny::observeEvent(input$quit, {
-      if (!isTRUE(tryCatch(edit$changed(), error = function(e) FALSE))) return(quit())
+      unsaved <- isTRUE(tryCatch(edit$changed(), error = function(e) FALSE))
+      if (!unsaved && !remote) return(quit())
       shiny::showModal(shiny::modalDialog(
-        "The changes made in the Edit view are not saved.",
-        title = "Quit without saving?", easyClose = TRUE,
+        if (unsaved) shiny::p("The changes made in the Edit view are not saved."),
+        if (remote) shiny::p("nmexplore stops on the computer: it can be started again only from there."),
+        title = if (unsaved) "Quit without saving?" else "Stop nmexplore?",
+        easyClose = TRUE,
         footer = shiny::tagList(
           shiny::modalButton("Cancel"),
           shiny::actionButton("quit_confirm", "Quit", class = "btn-danger"))))

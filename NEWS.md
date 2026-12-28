@@ -1,3 +1,12 @@
+# nmexplore 0.0.0.9004
+
+* Remote access: `nm_explore(dir, remote = TRUE)` opens the application to
+  the other devices of a Tailscale network (phone, tablet, other computer).
+  It listens only on the Tailscale address of the computer and always asks
+  for a password (at least 8 characters, five attempts per minute).
+  `nmx_app()`: new argument `password`.
+* From another device, Quit asks for a confirmation.
+
 # nmexplore 0.0.0.9003
 
 * Fix: with several DV columns in the data file and none named `DV`, the

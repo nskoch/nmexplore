@@ -4,7 +4,7 @@
 \alias{nmx_app}
 \title{The 'shiny' application object}
 \usage{
-nmx_app(dir = getwd(), nmfe_path = NULL)
+nmx_app(dir = getwd(), nmfe_path = NULL, password = NULL)
 }
 \arguments{
 \item{dir}{Directory of the project (default: the working directory).
@@ -15,6 +15,9 @@ It can be changed in the application.}
 changed in the application. \code{NULL} (default): the option
 \code{nmexplore.nmfe}, otherwise the most recent launcher found in the usual
 folders (\verb{C:/nm7*/run} on Windows).}
+
+\item{password}{\code{NULL} (default): no password. Otherwise the application
+asks for it (at least 8 characters).}
 }
 \value{
 A \code{shiny.appobj}.

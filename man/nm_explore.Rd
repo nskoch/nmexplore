@@ -8,7 +8,9 @@ nm_explore(
   dir = getwd(),
   port = NULL,
   launch.browser = interactive(),
-  nmfe_path = NULL
+  nmfe_path = NULL,
+  remote = FALSE,
+  password = NULL
 )
 }
 \arguments{
@@ -16,7 +18,7 @@ nm_explore(
 It can be changed in the application.}
 
 \item{port}{Port of the application. \code{NULL} (default) lets 'shiny'
-choose one.}
+choose one, or 3838 with \code{remote = TRUE}.}
 
 \item{launch.browser}{Open the application in the web browser
 (default: \code{TRUE} in an interactive session).}
@@ -26,6 +28,12 @@ choose one.}
 changed in the application. \code{NULL} (default): the option
 \code{nmexplore.nmfe}, otherwise the most recent launcher found in the usual
 folders (\verb{C:/nm7*/run} on Windows).}
+
+\item{remote}{Open the application to the other devices of your Tailscale
+network (default \code{FALSE}: this computer only). See Remote access.}
+
+\item{password}{Password of the remote access. \code{NULL} (default): the option
+\code{nmexplore.password}, otherwise it is asked for.}
 }
 \value{
 Called for its side effect (runs the application until it is
@@ -76,10 +84,32 @@ runs in a separate R process, which does not need the application.
 To close the application, press Quit in the Project panel (or Esc in the R
 console); closing the browser tab does not stop it.
 }
+\section{Remote access}{
+
+With \code{remote = TRUE}, the application can be opened from the other devices
+of your 'Tailscale' network (\url{https://tailscale.com}), such as a phone. It
+listens only on the Tailscale address of this computer: it cannot be
+reached from the Internet or from the other devices of the local network.
+'Tailscale' must be connected on both sides.
+
+A password is always asked for, at least 8 characters. Whoever has it can
+launch NONMEM, hence run any code on this computer: do not reuse a password
+and do not share it. Do not write it in a script; without \code{password}, it is
+asked for when the application starts. After five wrong passwords, all are
+refused for one minute. A browser is remembered for 7 days, or until the
+application is stopped.
+
+The computer must not go to sleep, and R must stay open.
+}
+
 \examples{
 if (interactive()) {
   ex <- system.file("extdata", "example", package = "nmpilot")
   nm_explore(ex)
+}
+\dontrun{
+# from a phone of the same Tailscale network; the password is asked for
+nm_explore("C:/nm76g64/run/my_project", remote = TRUE)
 }
 
 }

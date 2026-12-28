@@ -32,6 +32,20 @@ Closing the browser tab does not stop the application.
 NONMEM is needed only to launch runs: its launcher is found in
 `C:/nm7*/run`, or given with `nmfe_path = "C:/nm76g64/run/nmfe76.bat"`.
 
+## From a phone or another computer
+
+Install [Tailscale](https://tailscale.com) on the computer that runs NONMEM and
+on the phone, with the same account, then on the computer:
+
+```r
+nm_explore("C:/nm76g64/run/my_project", remote = TRUE)
+```
+
+A password is asked for; open the address shown in the browser of the phone.
+The application listens only on the Tailscale address: it cannot be reached
+from the Internet or from the local network. Whoever has the password can run
+code on the computer. The computer must not go to sleep, and R must stay open.
+
 The application has ten views:
 
 | View | Content | nmpilot function |
@@ -57,7 +71,7 @@ analyses, copies of the control streams that were replaced) are in the folder
 ## Roadmap
 
 1. Local review (done).
-2. Remote access with a password (Tailscale) and monitoring of running runs.
+2. Remote access with a password (Tailscale, done) and monitoring of running runs.
 3. Launch and relaunch with a free-text editor (done); stop runs, queue.
 4. Excel export and stand-alone HTML report.
 5. Notification on the phone at the end of a run.
